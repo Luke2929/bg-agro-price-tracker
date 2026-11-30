@@ -2,16 +2,17 @@
 
 Automatically generated from the CSV files actually present in [data/daily/](data/daily/). Most recent **survey dates** appear first.
 
-**Archived CSV files:** 154
+**Archived CSV files:** 155
 
-**Latest archived survey date:** 2026-11-29
+**Latest archived survey date:** 2026-11-30
 
 | Name (newest survey date first) | Last commit message | Last commit date (MYT) | Data status (FAMA snapshot) |
 | --- | --- | --- | --- |
-| [2026-11-29.csv](data/daily/2026-11-29.csv) **(Latest)** | [data: scrape 2026-11-29 05:17 UTC](https://github.com/Luke2929/bg-agro-price-tracker/commit/ea1b553712c34392dd842402cd080b1818ec271d) | 2026-11-29 13:17 MYT | ✅ Snapshot matched; [FAMA 10/10](https://github.com/Luke2929/bg-agro-price-tracker/actions/runs/46228476476) · 2026-11-29 13:17 MYT |
-| [2026-11-28.csv](data/daily/2026-11-28.csv) | [data: scrape 2026-11-29 05:17 UTC](https://github.com/Luke2929/bg-agro-price-tracker/commit/ea1b553712c34392dd842402cd080b1818ec271d) | 2026-11-29 13:17 MYT | ✅ Snapshot matched; [FAMA 2,925/2,925](https://github.com/Luke2929/bg-agro-price-tracker/actions/runs/46228476476) · 2026-11-29 13:17 MYT |
+| [2026-11-30.csv](data/daily/2026-11-30.csv) **(Latest)** | [data: scrape 2026-11-30 01:17 UTC](https://github.com/Luke2929/bg-agro-price-tracker/commit/d8053ca1c3c43ce125e39196217aa121f08bab2d) | 2026-11-30 09:17 MYT | ✅ Snapshot matched; [FAMA 342/342](https://github.com/Luke2929/bg-agro-price-tracker/actions/runs/46333958061) · 2026-11-30 09:17 MYT |
+| [2026-11-29.csv](data/daily/2026-11-29.csv) | [data: scrape 2026-11-29 05:17 UTC](https://github.com/Luke2929/bg-agro-price-tracker/commit/ea1b553712c34392dd842402cd080b1818ec271d) | 2026-11-29 13:17 MYT | ✅ Snapshot matched; [FAMA 9/9](https://github.com/Luke2929/bg-agro-price-tracker/actions/runs/46333958061); archive 10 · 2026-11-30 09:17 MYT |
+| [2026-11-28.csv](data/daily/2026-11-28.csv) | [data: scrape 2026-11-30 01:17 UTC](https://github.com/Luke2929/bg-agro-price-tracker/commit/d8053ca1c3c43ce125e39196217aa121f08bab2d) | 2026-11-30 09:17 MYT | ✅ Snapshot matched; [FAMA 2,977/2,977](https://github.com/Luke2929/bg-agro-price-tracker/actions/runs/46333958061) · 2026-11-30 09:17 MYT |
 | [2026-11-27.csv](data/daily/2026-11-27.csv) | [data: scrape 2026-11-28 01:18 UTC](https://github.com/Luke2929/bg-agro-price-tracker/commit/3c776c42dc9651b02c8a4b8885e11dab45d10b6b) | 2026-11-28 09:18 MYT | ✅ Snapshot matched; [FAMA 1,480/1,480](https://github.com/Luke2929/bg-agro-price-tracker/actions/runs/46092323447) · 2026-11-28 09:17 MYT |
-| [2026-11-26.csv](data/daily/2026-11-26.csv) | [data: scrape 2026-11-29 09:17 UTC](https://github.com/Luke2929/bg-agro-price-tracker/commit/79a1fe70518e077219226e61eb8ba9e753f1b21a) | 2026-11-29 17:17 MYT | ✅ Snapshot matched; [FAMA 5,827/5,827](https://github.com/Luke2929/bg-agro-price-tracker/actions/runs/46246637826); archive 5,836 · 2026-11-29 17:17 MYT |
+| [2026-11-26.csv](data/daily/2026-11-26.csv) | [data: scrape 2026-11-30 01:17 UTC](https://github.com/Luke2929/bg-agro-price-tracker/commit/d8053ca1c3c43ce125e39196217aa121f08bab2d) | 2026-11-30 09:17 MYT | ✅ Snapshot matched; [FAMA 5,831/5,831](https://github.com/Luke2929/bg-agro-price-tracker/actions/runs/46333958061); archive 5,840 · 2026-11-30 09:17 MYT |
 | [2026-11-25.csv](data/daily/2026-11-25.csv) | [data: scrape 2026-11-29 09:17 UTC](https://github.com/Luke2929/bg-agro-price-tracker/commit/79a1fe70518e077219226e61eb8ba9e753f1b21a) | 2026-11-29 17:17 MYT | ✅ Snapshot matched; [FAMA 4,168/4,168](https://github.com/Luke2929/bg-agro-price-tracker/actions/runs/46246637826) · 2026-11-29 17:17 MYT |
 | [2026-11-24.csv](data/daily/2026-11-24.csv) | [data: scrape 2026-11-29 22:16 UTC](https://github.com/Luke2929/bg-agro-price-tracker/commit/fbdbc84db925e00a1750282c5a133db32208e524) | 2026-11-30 06:16 MYT | ✅ Snapshot matched; [FAMA 5,627/5,627](https://github.com/Luke2929/bg-agro-price-tracker/actions/runs/46316737591); archive 5,638 · 2026-11-30 06:16 MYT |
 | [2026-11-23.csv](data/daily/2026-11-23.csv) | [data: scrape 2026-11-29 22:16 UTC](https://github.com/Luke2929/bg-agro-price-tracker/commit/fbdbc84db925e00a1750282c5a133db32208e524) | 2026-11-30 06:16 MYT | ✅ Snapshot matched; [FAMA 2,869/2,869](https://github.com/Luke2929/bg-agro-price-tracker/actions/runs/46316737591); archive 2,917 · 2026-11-30 06:16 MYT |
