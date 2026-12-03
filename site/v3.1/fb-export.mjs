@@ -1,3 +1,4 @@
+import {drawPremiumPoster,loadPosterAssets} from './fb-poster-premium.mjs?rev=2026-12-03-premium-v1';
 import {parseCSV,canonicalDailyRows,validPrice} from './engine.mjs?rev=v3-5-completeness-1';
 import {translateVegetableZH,untranslatedVegetables} from './fb-zh-names.mjs?rev=2026-11-19-full-zh-audit-v1';
 
@@ -146,80 +147,8 @@ function textFit(ctx,text,x,y,maxWidth,size,min=15) {
   }
   ctx.fillText(result,x,y);
 }
-function landscape(ctx) {
-  const sky=ctx.createLinearGradient(0,0,0,300);
-  sky.addColorStop(0,'#0a3928');sky.addColorStop(1,'#216b4c');
-  ctx.fillStyle=sky;ctx.fillRect(0,0,WIDTH,314);
-  ctx.fillStyle='#ffffff13';ctx.beginPath();ctx.arc(914,71,90,0,Math.PI*2);ctx.fill();
-  ctx.fillStyle='#98bd8236';
-  for(let j=0;j<3;j++){
-    ctx.beginPath();ctx.moveTo(-20,220+j*32);
-    ctx.bezierCurveTo(225,102+j*20,400,282+j*8,645,172+j*17);
-    ctx.bezierCurveTo(840,108+j*24,955,220+j*12,1100,150+j*25);
-    ctx.lineTo(1100,315);ctx.lineTo(0,315);ctx.fill();
-  }
-  ctx.strokeStyle='#a5c19d32';ctx.lineWidth=3;
-  for(let i=0;i<15;i++){const x=i*81;ctx.beginPath();ctx.moveTo(x,295);ctx.lineTo(x+54,260);ctx.stroke();}
-  ctx.fillStyle='#eebd54';ctx.fillRect(0,307,WIDTH,7);
-}
-function drawPoster(canvas,{date,state,level,lang,items,page,pages,mode}) {
-  canvas.width=WIDTH;canvas.height=HEIGHT;
-  const c=canvas.getContext('2d');
-  c.fillStyle='#f7f5eb';c.fillRect(0,0,WIDTH,HEIGHT);
-  landscape(c);
-  c.textBaseline='alphabetic';
-  c.textAlign='left';
-  c.fillStyle='#ffffff';textFit(c,'SKY AGRO · 天順農業',48,66,850,43,32);
-  c.fillStyle='#d8eacd';c.font='600 21px Arial, "Microsoft YaHei", sans-serif';
-  c.fillText(lang==='zh'?'农业用品 · 肥料 · 种子':'PERTANIAN  ·  BAJA  ·  BENIH',51,99);
-  c.fillStyle='#fff8dc';
-  textFit(c,lang==='zh'?'蔬菜市场价格':'HARGA PASARAN SAYUR',50,160,960,57,39);
-  c.fillStyle='#f6dc73';textFit(c,stateName(state,lang).toUpperCase(),50,229,965,49,36);
-  roundRect(c,48,245,625,47,12,'#e9eedf');
-  c.fillStyle='#194b35';textFit(c,LEVEL_LABELS[level][lang==='zh'?1:0]+'  |  RM',66,278,584,29,24);
-  roundRect(c,742,250,290,46,12,'#ffffffec');
-  c.fillStyle='#16412e';textFit(c,date.split('-').reverse().join('/'),757,281,270,28,24);
-  c.fillStyle='#244d37';c.font='700 23px Arial, "Microsoft YaHei", sans-serif';
-  c.fillText(lang==='zh'?'真实 FAMA 报价区间':'JULAT HARGA REKOD FAMA',48,367);
-  c.fillStyle='#657b6b';c.font='20px Arial, "Microsoft YaHei", sans-serif';
-  c.fillText(lang==='zh'?'同品种／等级／单位，按州内记录最低至最高价':'Minimum – maksimum mengikut negeri, gred & unit',48,399);
-  const columns=2, rowsPerCol=9, cardWidth=484, startX=42, startY=423, rowHeight=77;
-  if(!items.length) {
-    roundRect(c,44,459,992,422,23,'#ffffff');
-    c.textAlign='center';c.fillStyle='#476c55';
-    c.font='700 38px Arial, "Microsoft YaHei", sans-serif';
-    c.fillText(lang==='zh'?'本日没有对应报价':'Tiada rekod harga bagi pilihan ini',540,637);
-    c.font='25px Arial, "Microsoft YaHei", sans-serif';
-    c.fillText(lang==='zh'?'不使用旧日期或估算价格':'Tiada harga dianggarkan / tarikh lama',540,690);
-    c.textAlign='left';
-  }
-  items.forEach((item,i)=>{
-    const col=Math.floor(i/rowsPerCol),row=i%rowsPerCol;
-    const x=startX+col*512,y=startY+row*rowHeight;
-    roundRect(c,x,y,cardWidth,70,12,row%2?'#eef3e7':'#ffffff');
-    roundRect(c,x+10,y+12,5,47,2,'#5c9470');
-    c.textAlign='left';c.fillStyle='#163e2e';
-    const title=lang==='zh'?translateVegetableZH(item.varieti):item.varieti;
-    if(!title)throw Error('找不到蔬菜中文名称：'+item.varieti+'。请先审核翻译词库。');
-    textFit(c,title,x+27,y+30,435,25,17);
-    c.fillStyle='#506d5a';c.font='18px Arial, "Microsoft YaHei", sans-serif';
-    const grade=(item.gred && item.gred!=='F.A.Q') ? item.gred+' · ':'';
-    c.fillText(grade+unitLabel(item.unit,lang),x+28,y+57);
-    const price=money(item.min)+(item.min!==item.max?' – '+money(item.max):'');
-    c.textAlign='right';c.fillStyle='#19583c';
-    textFit(c,'RM '+price,x+455,y+58,275,25,20);
-  });
-  c.textAlign='left';
-  roundRect(c,44,1143,992,166,18,'#113f2d');
-  c.fillStyle='#fff';c.font='700 25px Arial, "Microsoft YaHei", sans-serif';
-  c.fillText(lang==='zh'?'你当地的价格是多少？欢迎留言！':'Harga di kawasan anda macam mana? Komen di bawah!',68,1186);
-  c.fillStyle='#cbded0';c.font='19px Arial, "Microsoft YaHei", sans-serif';
-  c.fillText(lang==='zh'?'来源：FAMA AMI · 仅供参考，非本店售价':'Sumber: FAMA AMI · Rujukan sahaja, bukan harga kedai',68,1222);
-  c.fillText(lang==='zh'?'不同地区、等级、日期和单位会影响报价':'Harga berbeza ikut lokasi, gred, tarikh & unit',68,1250);
-  c.fillStyle='#f6d77a';c.font='700 19px Arial, "Microsoft YaHei", sans-serif';
-  c.fillText('SKY AGRO · Batu Gajah Perdana, Perak',68,1280);
-  c.textAlign='right';c.fillText(String(page+1)+' / '+String(pages),1014,1280);
-  c.textAlign='left';
+function drawPoster(canvas,spec) {
+  drawPremiumPoster(canvas,spec,{stateName,unitLabel,money,translateVegetableZH,levelLabels:LEVEL_LABELS});
 }
 function auditCSV(groupsByLevel,states,options) {
   const esc=value=>{
@@ -285,6 +214,7 @@ function zip(files) {
   return new Blob([...localParts,...centralParts,tail],{type:'application/zip'});
 }
 async function dataForForm() {
+  await loadPosterAssets();
   const v=values();
   if(!v.levels.length)throw Error('请至少勾选一个价格层级（L / B / R）');
   await getArchive();
