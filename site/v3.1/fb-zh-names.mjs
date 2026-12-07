@@ -138,6 +138,12 @@ TONG HO|茼蒿
 UBI KENTANG (IMPORT)|进口马铃薯
 UBI KENTANG HOLLAND|荷兰型马铃薯
 ULAM RAJA|帝皇菜（Ulam Raja）
+BAWANG BESAR KUNING / HOLLAND F.A.Q|黄洋葱（荷兰型，F.A.Q）
+BAWANG BESAR MERAH (INDIA) F.A.Q|红洋葱（印度，F.A.Q）
+BAWANG MERAH / KECIL (INDIA) F.A.Q|小红葱头（印度，F.A.Q）
+BAWANG MERAH ROSE F.A.Q|红葱头（Rose品种，F.A.Q）
+BAWANG PUTIH (CHINA) F.A.Q|大蒜（中国，F.A.Q）
+UBI KENTANG HOLLAND F.A.Q|荷兰型马铃薯（F.A.Q）
 `.trim().split('\n').map(line => {
   const p=line.indexOf('|');
   return [line.slice(0,p).trim(),line.slice(p+1).trim()];
