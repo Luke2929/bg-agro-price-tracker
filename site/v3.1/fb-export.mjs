@@ -1,6 +1,6 @@
 import {drawPremiumPoster,loadPosterAssets} from './fb-poster-premium.mjs?rev=2026-12-03-premium-v1';
 import {parseCSV,canonicalDailyRows,validPrice} from './engine.mjs?rev=v3-5-completeness-1';
-import {translateVegetableZH,untranslatedVegetables} from './fb-zh-names.mjs?rev=2026-11-19-full-zh-audit-v1';
+import {translateVegetableZH,untranslatedVegetables} from './fb-zh-names.mjs?rev=2026-12-07-faq-v2';
 
 const RAW = 'https://raw.githubusercontent.com/Luke2929/bg-agro-price-tracker/master/data/daily/';
 const $ = id => document.getElementById(id);
