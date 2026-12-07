@@ -120,12 +120,12 @@ function setStatus(message,isError=false) {
 function values() {
   return {date:$('fb-post-date').value,state:$('fb-post-state').value,
     levels:[...document.querySelectorAll('.fb-post-level-check:checked')].map(el=>el.value),
-    language:$('fb-post-language').value,mode:$('fb-post-mode').value};
+    language:$('fb-post-language').value,mode:$('fb-post-mode').value,template:$('fb-post-template').value};
 }
 function setBusy(flag) {
   busy=flag;
   for(const id of ['fb-post-preview','fb-post-single','fb-post-zip','fb-post-copy',
-    'fb-post-date','fb-post-state','fb-post-language','fb-post-mode'])
+    'fb-post-date','fb-post-state','fb-post-language','fb-post-mode','fb-post-template'])
     $(id).disabled=flag;
   for(const checkbox of document.querySelectorAll('.fb-post-level-check'))checkbox.disabled=flag;
   updateGalleryControls();
@@ -147,9 +147,215 @@ function textFit(ctx,text,x,y,maxWidth,size,min=15) {
   }
   ctx.fillText(result,x,y);
 }
-function drawPoster(canvas,spec) {
-  drawPremiumPoster(canvas,spec,{stateName,unitLabel,money,translateVegetableZH,levelLabels:LEVEL_LABELS});
+const THEMES={
+  "classic": {
+    "label": "经典原版",
+    "bg": "#f7f3e8",
+    "ink": "#103b29"
+  },
+  "minimal": {
+    "label": "简约白绿 · 线条图标",
+    "bg": "#f5faf6",
+    "ink": "#073e29",
+    "header": "#ffffff",
+    "light": "#e7f4e7",
+    "accent": "#05603b",
+    "price": "#06603e",
+    "priceText": "#fff",
+    "footer": "#07543a"
+  },
+  "gold": {
+    "label": "高级金绿 · 彩色蔬菜",
+    "bg": "#e9e6ce",
+    "ink": "#103b29",
+    "header": "#073e29",
+    "light": "#fff6dc",
+    "accent": "#d6b355",
+    "price": "#075338",
+    "priceText": "#fff8df",
+    "footer": "#073e29"
+  },
+  "vivid": {
+    "label": "红黄醒目 · 彩色蔬菜",
+    "bg": "#fff5dc",
+    "ink": "#143c24",
+    "header": "#07532b",
+    "light": "#fff4d2",
+    "accent": "#f5c400",
+    "price": "#c81719",
+    "priceText": "#fff2a0",
+    "footer": "#07532b"
+  },
+  "cute": {
+    "label": "清新卡通 · 彩色蔬菜",
+    "bg": "#e5f3cc",
+    "ink": "#184426",
+    "header": "#cceaa9",
+    "light": "#e7f5c6",
+    "accent": "#78b63d",
+    "price": "#d8efa8",
+    "priceText": "#173e24",
+    "footer": "#186139"
+  }
+};
+function vegetableKind(value){
+ const n=String(value||'').trim().toUpperCase();
+ if(/^CILI|^LADA SOLOK/.test(n))return /HIJAU/.test(n)?'green-chili':'chili';
+ if(/^KACANG BENDI/.test(n))return 'okra';
+ if(/^KACANG PANJANG/.test(n))return 'longbean';
+ if(/^TIMUN/.test(n))return 'cucumber';
+ if(/^BAYAM/.test(n))return 'amaranth';
+ if(/^TOMATO/.test(n))return 'tomato';
+ if(/^TERUNG/.test(n))return 'eggplant';
+ if(/^LOBAK MERAH/.test(n))return 'carrot';
+ if(/^KUBIS BULAT|^SALAD BULAT/.test(n))return 'cabbage';
+ if(/^BROKOLI/.test(n))return 'broccoli';
+ if(/^SAWI|^KAILAN|^KANGKUNG|^SALAD|^POH CHOY|^TONG HO/.test(n))return 'leafy';
+ return 'generic';
 }
+
+function posterIcon(c,kind,x,y,size,mono){
+ c.save();c.translate(x,y);c.scale(size/100,size/100);
+ const green=mono?'#176a3c':'#4e922f',dark='#226235',lime=mono?'#176a3c':'#9cc94c',red=mono?'#176a3c':'#d92c29',purple=mono?'#176a3c':'#813a87';
+ const p=(d,fill,stroke=null,width=2)=>{const shape=new Path2D(d);if(fill){c.fillStyle=fill;c.fill(shape);}if(stroke){c.strokeStyle=stroke;c.lineWidth=width;c.lineCap='round';c.lineJoin='round';c.stroke(shape);}};
+ const oval=(cx,cy,rx,ry,fill)=>{c.beginPath();c.ellipse(cx,cy,rx,ry,0,0,Math.PI*2);c.fillStyle=fill;c.fill();};
+ const vein=mono?'#e4f4e4':'#c3e593';
+ if(kind==='chili'||kind==='green-chili'){
+  const f=kind==='chili'?red:green;
+  p('M72 21 C48 14 48 48 17 61 Q2 66 8 70 C47 81 77 54 80 30Z',f,dark);
+  p('M87 39 C65 27 61 61 34 77 Q19 85 22 88 C60 97 92 71 94 49Z',f,dark);
+  p('M73 24 Q90 12 79 5 M87 43 Q99 30 92 25',null,dark,5);
+  p('M17 67 Q48 65 66 38 M33 84 Q65 79 82 55',null,mono?vein:'#ffad83',3);
+ }else if(kind==='okra'){
+  p('M11 76 L31 33 67 9 77 18 58 53 20 85Z',green,dark);
+  p('M20 77 L69 18 M16 73 L50 35',null,vein,3);
+  p('M39 80 L52 45 83 26 91 38 74 68 47 87Z',lime,dark);
+  p('M47 80 L84 36',null,vein,3);
+  p('M77 65 L91 70 96 84 85 95 70 91 64 77Z',green,dark);
+  oval(80,80,10,10,'#e6f1bd');for(let i=0;i<5;i++){const a=i*Math.PI*2/5;oval(80+5*Math.cos(a),80+5*Math.sin(a),2,2,dark);}
+ }else if(kind==='longbean'){
+  for(let i=0;i<3;i++){const d='M'+(14+i*9)+' '+(77+i*5)+' C'+(22+i*7)+' '+(27+i*6)+' 70 88 '+(77+i*6)+' '+(14+i*6);p(d,null,dark,9);p(d,null,green,6);}
+ }else if(kind==='cucumber'){
+  c.save();c.translate(41,43);c.rotate(-.68);oval(0,0,40,19,dark);oval(-1,-3,34,13,green);for(let i=-25;i<=25;i+=12)oval(i,-5,2,2,lime);c.restore();
+  oval(73,74,20,20,dark);oval(73,74,16,16,'#d8efa6');for(let i=0;i<6;i++){const a=i*Math.PI/3;oval(73+8*Math.cos(a),74+8*Math.sin(a),2,3,green);}
+ }else if(kind==='amaranth'||kind==='leafy'||kind==='generic'){
+  const stem=kind==='amaranth'&&!mono?'#a04a68':dark;
+  p('M46 88 Q45 46 32 31 M46 88 Q48 49 60 19 M46 88 Q64 58 79 39',null,stem,5);
+  p('M35 49 Q6 44 15 17 Q37 13 42 39Z',green,dark);
+  p('M47 44 Q39 10 64 7 Q82 33 47 57Z',lime,dark);
+  p('M53 63 Q68 29 90 38 Q94 63 53 67Z',green,dark);
+  p('M23 27 L37 45 M60 19 L50 44 M79 46 L59 61',null,vein,2.5);
+ }else if(kind==='tomato'){
+  oval(50,58,36,31,red);p('M50 31 L36 17 50 22 62 11 61 27 78 33 56 36 49 45 45 34 29 34Z',green,dark);
+  oval(34,47,9,5,mono?vein:'#ff9183');
+ }else if(kind==='eggplant'){
+  p('M69 19 Q85 32 62 65 Q37 99 17 78 Q0 58 30 42 Q53 29 57 18Z',purple,dark);
+  p('M57 18 L63 8 68 15 81 20 68 29 59 26 51 35 49 23Z',green,dark);
+ }else if(kind==='carrot'){
+  p('M37 30 Q56 17 76 39 Q69 60 19 91 Q16 60 37 30Z',mono?green:'#e98635',dark);
+  p('M55 32 Q40 10 51 8 L61 28 68 3 74 9 68 34 87 17 92 23 74 40',green,dark);
+  p('M33 56 L45 61 M45 43 L57 48',null,vein,3);
+ }else if(kind==='cabbage'){
+  oval(50,51,40,37,green);oval(49,49,30,30,lime);
+  p('M50 87 Q20 63 28 34 M50 87 Q82 63 72 34 M50 86 Q47 58 50 25',null,dark,3);
+ }else if(kind==='broccoli'){
+  p('M40 83 L42 43 57 43 63 84Z',lime,dark);
+  for(const [cx,cy,r] of [[26,37,18],[48,24,22],[73,37,18],[48,47,23]])oval(cx,cy,r,r,green);
+ }
+ c.restore();
+}
+
+function themedPoster(canvas,s){
+ // Start with the audited original renderer, including its locally loaded exact brand logo.
+ drawPremiumPoster(canvas,s,{stateName,unitLabel,money,translateVegetableZH,levelLabels:LEVEL_LABELS});
+ const t=THEMES[s.template]||THEMES.classic;
+ if(!s.template||s.template==='classic'||t===THEMES.classic)return;
+ const c=canvas.getContext('2d'),zh=s.lang==='zh',mono=s.template==='minimal',gold=s.template==='gold',vivid=s.template==='vivid',cute=s.template==='cute';
+ const logo=document.createElement('canvas');logo.width=78;logo.height=78;logo.getContext('2d').drawImage(canvas,47,24,78,78,0,0,78,78);
+ const farm=document.createElement('canvas');farm.width=330;farm.height=190;farm.getContext('2d').drawImage(canvas,750,0,330,190,0,0,330,190);
+ const fill=(x,y,w,h,r,col)=>roundRect(c,x,y,w,h,r,col);
+ const write=(str,x,y,w,size,color=t.ink,align='left',weight=700,min=13)=>{
+  c.textAlign=align;c.textBaseline='alphabetic';c.fillStyle=color;
+  let n=size;const font='px Arial, "Microsoft YaHei", "Noto Sans CJK SC", sans-serif';
+  c.font=weight+' '+n+font;while(n>min&&c.measureText(str).width>w)c.font=weight+' '+(--n)+font;
+  c.fillText(str,x,y,w);
+ };
+ const showLogo=(x,y,d)=>{c.save();c.beginPath();c.arc(x+d/2,y+d/2,d/2,0,Math.PI*2);c.clip();c.drawImage(logo,x,y,d,d);c.restore();};
+ c.fillStyle=t.bg;c.fillRect(0,0,1080,1350);
+ const headText=mono||cute?t.ink:'#fffbee';
+ c.fillStyle=t.header;c.fillRect(0,0,1080,310);
+ c.save();c.beginPath();c.moveTo(815,0);c.lineTo(1080,0);c.lineTo(1080,205);c.quadraticCurveTo(890,225,735,178);c.quadraticCurveTo(735,72,815,0);c.clip();c.drawImage(farm,735,0,345,205);c.restore();
+ showLogo(45,23,82);
+ write('SKY AGRO · 天順農業',145,57,595,37,headText);
+ write(zh?'农业用品 · 肥料 · 种子':'PERTANIAN · BAJA · BENIH',145,91,575,24,headText,'left',500);
+ if(vivid){fill(38,113,715,95,16,'#c81719');}
+ else if(cute){fill(38,112,710,96,34,'#f7ffe8');}
+ write(zh?'蔬菜市场价格':'HARGA PASARAN SAYUR',52,187,685,zh?72:55,vivid?'#fff4a4':gold?'#ffe4a0':headText,'left',800,25);
+ const pills=[[40,220,stateName(s.state,s.lang).toUpperCase()],[268,408,LEVEL_LABELS[s.level][zh?1:0]+' | RM'],[704,336,s.date.split('-').reverse().join('/')]];
+ for(let i=0;i<pills.length;i++){const [x,w,label]=pills[i];fill(x,232,w,56,28,i===0?t.accent:'#fffef5');write(label,x+w/2,268,w-22,30,i===0&&mono?'#ffffff':t.ink,'center',700,15);}
+ c.fillStyle=t.accent;c.fillRect(0,306,1080,5);
+ fill(32,326,1016,808,26,gold?'#fff9e8':mono?'#ffffff':cute?'#fcfff1':'#fffdf5');
+ fill(49,347,10,67,5,t.accent);
+ write(zh?'真实 FAMA 报价区间':'JULAT HARGA REKOD FAMA',76,377,930,38);
+ write(zh?'同品种 / 等级 / 单位，按州内记录最低至最高价':'Minimum – maksimum mengikut negeri, gred & unit',76,410,930,23,'#4d5d49','left',400);
+ if(!s.items.length){
+  write(zh?'本日没有对应报价':'Tiada rekod harga bagi pilihan ini',540,650,930,37,t.ink,'center');
+  write(zh?'不使用旧日期或估算价格':'Tiada harga dianggarkan / tarikh lama',540,699,930,24,t.ink,'center',400);
+ }
+ const n=s.items.length,single=n<=9,perCol=single?n:Math.ceil(n/2);
+ const rowH=Math.min(126,Math.floor(690/Math.max(1,perCol))-7);
+ s.items.forEach((item,i)=>{
+  const col=single?0:Math.floor(i/perCol),row=single?i:i%perCol;
+  const w=single?984:484,x=48+col*500,y=432+row*(rowH+7);
+  c.save();c.shadowColor='#103b291e';c.shadowBlur=6;c.shadowOffsetY=3;fill(x,y,w,rowH,cute?23:13,'#ffffff');c.restore();
+  const iconSize=Math.min(rowH-12,single?100:62);
+  fill(x+7,y+6,iconSize+8,rowH-12,11,t.light);
+  posterIcon(c,vegetableKind(item.varieti),x+11,y+(rowH-iconSize)/2,iconSize,mono);
+  const title=zh?translateVegetableZH(item.varieti):item.varieti;
+  if(!title)throw new Error('找不到蔬菜中文名称：'+item.varieti);
+  const grade=(item.gred&&item.gred!=='F.A.Q'?item.gred+' · ':'')+unitLabel(item.unit,s.lang);
+  const price='RM '+money(item.min)+(item.min!==item.max?' – '+money(item.max):'');
+  const tx=x+iconSize+24,pw=single?330:210,px=x+w-pw-10;
+  if(single){
+   const middle=y+rowH/2;
+   write(title,tx,middle-2,px-tx-12,zh?34:29,t.ink,'left',700,13);
+   write(grade,tx,middle+26,px-tx-12,22,'#4d5d49','left',400,11);
+   fill(px,y+(rowH-50)/2,pw,50,20,t.price);
+   write(price,px+pw/2,middle+12,pw-16,32,t.priceText,'center',800,15);
+  }else{
+   write(title,tx,y+25,x+w-tx-10,zh?25:22,t.ink,'left',700,12);
+   write(grade,tx,y+52,px-tx-5,17,'#4d5d49','left',400,10);
+   fill(px,y+30,pw,33,13,t.price);
+   write(price,px+pw/2,y+54,pw-12,23,t.priceText,'center',800,12);
+  }
+ });
+ fill(28,1146,1024,172,25,t.footer);
+ showLogo(48,1181,85);
+ write(zh?'你当地的价格是多少？欢迎留言！':'Harga di kawasan anda macam mana? Komen di bawah!',151,1187,875,zh?32:28,'#fffef5');
+ write(zh?'来源：FAMA AMI · 仅供参考，非本店售价':'Sumber: FAMA AMI · Rujukan sahaja, bukan harga kedai',151,1220,850,20,'#edf5e7','left',400);
+ write(zh?'不同地区、等级、日期和单位会影响报价':'Harga berbeza ikut lokasi, gred, tarikh & unit',151,1248,850,20,'#edf5e7','left',400);
+ write('SKY AGRO · Batu Gajah Perdana, Perak',151,1280,730,23,'#f6e38f');
+ write((s.page+1)+' / '+s.pages,1026,1280,100,25,'#f6e38f','right');
+}
+
+function installTemplatePicker(){
+ const wrap=document.querySelector('#sky-fb-post-export .sky-fb-preview-wrap');
+ if(!wrap)throw new Error('找不到海报预览区域');
+ const panel=document.createElement('div');
+ panel.style.cssText='margin-top:12px;padding:10px;background:#fff;border:1px solid #cddfd1;border-radius:10px;display:grid;gap:6px';
+ const label=document.createElement('label');label.htmlFor='fb-post-template';label.textContent='海报设计模板 / Poster style';label.style.cssText='font-size:12px;color:#234a35;font-weight:750';
+ const select=document.createElement('select');select.id='fb-post-template';select.style.cssText='width:100%;min-width:0;height:40px;border:1px solid #cddfd1;border-radius:8px;color:#224a37;background:#fff;padding:0 8px;font-size:12px';
+ for(const [key,theme] of Object.entries(THEMES))select.add(new Option(theme.label,key));
+ try{const saved=localStorage.getItem('sky-agro-fb-template');if(Object.hasOwn(THEMES,saved))select.value=saved;}catch{}
+ const hint=document.createElement('small');hint.textContent='切换模板即更新预览；PNG / ZIP 同步使用所选风格。';hint.style.cssText='font-size:10px;color:#607664;line-height:1.5';
+ panel.append(label,select,hint);wrap.append(panel);
+ select.addEventListener('change',()=>{
+  try{localStorage.setItem('sky-agro-fb-template',select.value);}catch{}
+  if(previewData&&!busy){previewData.v.template=select.value;for(const spec of previewData.gallery)spec.template=select.value;renderPreviewSelection();setStatus('已切换模板：'+THEMES[select.value].label+' · '+galleryLabel(selectedSpec()));}
+  else if(!busy)preview();
+ });
+}
+function drawPoster(canvas,spec) { themedPoster(canvas,spec); }
 function auditCSV(groupsByLevel,states,options) {
   const esc=value=>{
     let t=String(value??'');
@@ -234,7 +440,7 @@ function buildPreviewGallery(v,groupsByLevel) {
       const allItems=pickProducts(groups,state,v.mode),pages=paginate(allItems);
       for(const lang of languages)for(let page=0;page<pages.length;page++)
         gallery.push({date:v.date,state,level,lang,items:pages[page],allItems,
-          page,pages:pages.length,mode:v.mode});
+          page,pages:pages.length,mode:v.mode,template:v.template});
     }
   }
   return gallery;
@@ -324,10 +530,10 @@ async function generate(single) {
         const items=pickProducts(groups,state,v.mode),pages=paginate(items);
         for(const lang of langs)for(let page=0;page<pages.length;page++){
           const basename=state.replaceAll(/[^a-zA-Z0-9]+/g,'_')+'_'+lang.toUpperCase()+
-            (pages.length>1?'_P'+(page+1):'')+'.png';
+            (pages.length>1?'_P'+(page+1):'')+(v.template==='classic'?'':'_'+v.template)+'.png';
           files.push({name:levelDir+'/'+basename,
             data:await posterBytes({date:v.date,state,level,lang,items:pages[page],
-              page,pages:pages.length,mode:v.mode})});
+              page,pages:pages.length,mode:v.mode,template:v.template})});
         }
         completed++;
         setStatus('正在批量生成：'+completed+' / '+total+' 组；已完成 '+files.length+' 张 PNG…');
@@ -342,7 +548,7 @@ async function generate(single) {
       saveBlob(new Blob([picture.data],{type:'image/png'}),
         'SKY_AGRO_'+v.date+'_'+levelCode+'_'+baseName);
     }else{
-      saveBlob(zip(files),'SKY_AGRO_FAMA_FB_'+v.date+'_'+levelCode+'_'+v.language+'.zip');
+      saveBlob(zip(files),'SKY_AGRO_FAMA_FB_'+v.date+'_'+levelCode+'_'+v.language+(v.template==='classic'?'':'_'+v.template)+'.zip');
     }
     setStatus('已完成 '+pictures.length+' 张图片（'+states.length+' 个地区 × '+v.levels.length+
       ' 个价格层级）；'+(single&&pictures.length===1?'已下载 PNG':'已打包一个 ZIP')+'。请检查浏览器下载。');
@@ -371,6 +577,7 @@ async function copyCaption() {
 }
 async function init() {
   const container=$('sky-fb-post-export');if(!container)return;
+  installTemplatePicker();
   const state=$('fb-post-state');
   for(const [key,bm,zh] of STATES)state.add(new Option(bm+' / '+zh,key));
   try{
